@@ -33,8 +33,8 @@ class DecodedContentHandlerTest {
         HTTP://example.com,  View
         tel:5551234567,      Dial
         TEL:5551234567,      Dial
-        some random text,    ''
-        ftp://example.com,   ''"""
+        some random text,    --
+        ftp://example.com,   --"""
     )
     fun testGetButtonActionText(
         content: String,
