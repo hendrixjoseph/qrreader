@@ -1,3 +1,5 @@
+![Secure QR Reader Header](/app-store-stuff/feature-graphic.png)
+
 # Secure QR Reader
 
 I was tired of QR scanners opening URLs before I could see that URL, so I created *Secure QR Reader*
@@ -26,5 +28,7 @@ actions I've implemented:
 These events are defined in [QrActionType.kt](app/src/main/java/com/joehxblog/qrreader/QrActionType.kt).
 
 ## Screenshots
+
+<img src="/app-store-stuff/phone-screenshot-1.png" alt="First Screenshot" width="33%" />&nbsp;<img src="/app-store-stuff/phone-screenshot-2.png" alt="Second Screenshot" width="33%" />
 
 ## Availability
