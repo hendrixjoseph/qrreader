@@ -15,10 +15,12 @@ import com.joehxblog.qrreader.activity.DecodedContentActivity
 import ezvcard.Ezvcard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
 
-class DecodedContentHandler(initialContent: String) {
+class DecodedContentHandler(
+    initialContent: String,
+    val requestMaker: IRequestMaker = RequestMaker()
+) {
+
     var content by mutableStateOf(initialContent)
 
     var checkingRedirect by mutableStateOf(false)
@@ -87,14 +89,14 @@ class DecodedContentHandler(initialContent: String) {
     suspend fun checkRedirect(context: Context): Boolean {
         checkingRedirect = true
         try {
-            withContext(Dispatchers.IO) {
+            return withContext(Dispatchers.IO) {
                 val redirectCodes = setOf(300, 301, 302, 303, 307, 308)
 
-                var response = request(content, "HEAD")
+                var response = requestMaker.request(content, "HEAD")
 
                 // Some servers don't support HEAD.
                 if (response.first == 405 || response.first == 501) {
-                    response = request(content, "GET")
+                    response = requestMaker.request(content, "GET")
                 }
 
                 val (status, location) = response
@@ -107,8 +109,6 @@ class DecodedContentHandler(initialContent: String) {
         } finally {
             checkingRedirect = false
         }
-
-        return false
     }
 
     private fun go(newContent: String, context: Context): Boolean {
@@ -317,25 +317,5 @@ class DecodedContentHandler(initialContent: String) {
         }
 
         context.startActivity(intent)
-    }
-
-    private fun request(url: String, method: String): Pair<Int, String?> {
-        val connection = URL(url).openConnection() as HttpURLConnection
-
-        try {
-            connection.requestMethod = method
-            connection.instanceFollowRedirects = false
-            connection.connectTimeout = 10_000
-            connection.readTimeout = 10_000
-            connection.setRequestProperty("User-Agent", "QRReader")
-            connection.setRequestProperty("Range", "bytes=0-0")
-
-            val status = connection.responseCode
-            val location = connection.getHeaderField("Location")
-
-            return status to location
-        } finally {
-            connection.disconnect()
-        }
     }
 }

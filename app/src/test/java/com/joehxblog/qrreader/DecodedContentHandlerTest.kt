@@ -7,9 +7,12 @@ import android.provider.ContactsContract
 import android.provider.Settings
 import androidx.core.net.toUri
 import com.joehxblog.qrreader.activity.DecodedContentActivity
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertAll
+import org.junit.jupiter.api.assertNotNull
+import org.junit.jupiter.api.assertNull
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -18,6 +21,8 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import tech.apter.junit.jupiter.robolectric.RobolectricExtension
+
+
 
 
 @ExtendWith(RobolectricExtension::class)
@@ -107,6 +112,44 @@ class DecodedContentHandlerTest {
         assertAll(
             { assertEquals(exceptedSuccess, success) },
             { assertEquals(arrayListOf(expectedValue), decodedValues) }
+        )
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        textBlock = """
+        200, https://example.com, false
+        200,                    , false
+        300, https://example.org, true
+        300, https://example.com, false
+        300,                    , false"""
+    )
+    fun testCheckRedirect(status: Int, location: String?, expectedRedirected: Boolean) = runTest {
+        val context = Robolectric.buildActivity(DecodedContentActivity::class.java)
+            .setup()
+            .get()
+
+        val mockRequestMaker = object : IRequestMaker {
+            override fun request(url: String, method: String): Pair<Int, String?> {
+                return Pair(status, location)
+            }
+        }
+
+        val handler = DecodedContentHandler("https://example.com", mockRequestMaker)
+        val redirected = handler.checkRedirect(context)
+
+        val shadowActivity = shadowOf(context)
+        val intent = shadowActivity.nextStartedActivity
+
+        assertAll(
+            { assertEquals(expectedRedirected, redirected) },
+            {
+                if (redirected) {
+                    assertNotNull(intent)
+                } else {
+                    assertNull(intent)
+                }
+            }
         )
     }
 
