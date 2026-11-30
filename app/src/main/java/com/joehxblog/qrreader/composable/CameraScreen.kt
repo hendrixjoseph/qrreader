@@ -123,8 +123,7 @@ fun CameraScreen(
         } else if (hasCameraPermission) {
             CameraPreview(
                 imageCapture = imageCapture,
-                modifier = Modifier
-                    .fillMaxSize(0.65f)
+                modifier = Modifier.fillMaxWidth().weight(1f)
             )
         } else {
             Button(
