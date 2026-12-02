@@ -32,3 +32,6 @@ These events are defined in [QrActionType.kt](app/src/main/java/com/joehxblog/qr
 <img src="/app-store-stuff/phone-screenshot-1.png" alt="First Screenshot" width="33%" />&nbsp;<img src="/app-store-stuff/phone-screenshot-2.png" alt="Second Screenshot" width="33%" />
 
 ## Availability
+
+* <https://play.google.com/store/apps/details?id=com.joehxblog.qrreader>
+* <https://github.com/hendrixjoseph/qrreader/releases>
